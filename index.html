@@ -1,0 +1,322 @@
+<title>Projeto Atlântico DCI</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: ficha de projeto de engenharia — faixa de status no topo, seções em coluna única, calculadora como "bancada" */
+:root{
+  --bg:#f5f6f8; --surface:#ffffff; --fg:#151a22; --muted:#5b6574; --line:#dde1e7;
+  --accent:#c2410c;        /* âmbar de laser 1550 nm */
+  --accent-soft:#fde7d9;
+  --cool:#1d4e89;          /* cor do fabric / rede */
+  --ok:#15803d; --warn:#b45309; --bad:#b91c1c;
+  --f-display:'Space Grotesk',system-ui,sans-serif;
+  --f-body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-mono:'JetBrains Mono',ui-monospace,'Cascadia Mono',Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1319; --surface:#171c24; --fg:#e7eaf0; --muted:#98a2b3; --line:#2a313c;
+  --accent:#fb923c; --accent-soft:#3a2216; --cool:#7fb0ec; --ok:#4ade80; --warn:#fbbf24; --bad:#f87171; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1319; --surface:#171c24; --fg:#e7eaf0; --muted:#98a2b3; --line:#2a313c;
+  --accent:#fb923c; --accent-soft:#3a2216; --cool:#7fb0ec; --ok:#4ade80; --warn:#fbbf24; --bad:#f87171; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.55}
+.wrap{max-width:980px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 56px;display:flex;flex-direction:column;gap:40px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(1.9rem,5vw,2.8rem);letter-spacing:-.01em}
+h2{font-size:1.35rem}
+h3{font-size:1.02rem}
+p{margin:0;max-width:68ch}
+.label{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+section{display:flex;flex-direction:column;gap:16px}
+.sec-head{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line);padding-top:20px}
+
+/* topo */
+.top{display:flex;flex-direction:column;gap:14px}
+.fic{align-self:flex-start;font-family:var(--f-mono);font-size:.72rem;border:1px dashed var(--muted);color:var(--muted);padding:3px 8px;border-radius:4px}
+.meta{display:flex;flex-wrap:wrap;gap:8px 22px;color:var(--muted);font-size:.9rem}
+.meta b{color:var(--fg);font-weight:600}
+
+/* fases */
+.phases{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.ph{display:flex;flex-direction:column;gap:6px;min-width:0}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent)}
+.ph span{font-size:.78rem;color:var(--muted)}
+.ph.now span{color:var(--fg);font-weight:600}
+@media (max-width:560px){.phases{grid-template-columns:1fr 1fr}.ph:last-child{grid-column:span 2}}
+
+/* requisitos */
+.req{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.req div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.req .v{font-family:var(--f-display);font-size:1.15rem}
+
+/* diagrama */
+.diagram{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px;overflow-x:auto}
+.diagram svg{display:block;min-width:720px;width:100%;height:auto}
+.diagram text{font-family:var(--f-mono);font-size:11px;fill:var(--fg)}
+.diagram .sub{fill:var(--muted);font-size:10px}
+.flow{stroke-dasharray:6 8;animation:run 1.4s linear infinite}
+@keyframes run{to{stroke-dashoffset:-28}}
+@media (prefers-reduced-motion:reduce){.flow{animation:none}.bar i{transition:none}}
+
+/* bancada */
+.bench{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px}
+@media (max-width:760px){.bench{grid-template-columns:1fr}}
+.inputs,.outputs{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.field{display:grid;grid-template-columns:1fr 92px;gap:4px 10px;align-items:center}
+.field label{font-size:.88rem}
+.field small{grid-column:1/-1;color:var(--muted);font-size:.75rem}
+input[type=number],select{width:100%;font:inherit;font-family:var(--f-mono);padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:flex;justify-content:space-between;gap:12px;align-items:baseline;border-bottom:1px dashed var(--line);padding-bottom:8px}
+.row:last-child{border-bottom:0;padding-bottom:0}
+.row .k{font-size:.88rem;color:var(--muted)}
+.row .n{font-family:var(--f-mono);font-variant-numeric:tabular-nums;font-weight:600;text-align:right}
+.verdict{border-radius:8px;padding:10px 12px;font-size:.9rem;border-left:4px solid var(--warn);background:var(--accent-soft)}
+.verdict.ok{border-left-color:var(--ok)}
+.verdict.bad{border-left-color:var(--bad)}
+
+/* BOM */
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{font:inherit;font-size:.88rem;padding:7px 12px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:.88rem}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+tr:last-child td{border-bottom:0}
+td.q{font-family:var(--f-mono);text-align:right;width:70px}
+.note{color:var(--muted);font-size:.82rem}
+
+/* cenários */
+.drills{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+details{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+details summary{cursor:pointer;font-weight:600;list-style:none;display:flex;flex-direction:column;gap:4px}
+details summary::-webkit-details-marker{display:none}
+details summary .s{font-weight:400;color:var(--muted);font-size:.88rem}
+details summary .tap{font-family:var(--f-mono);font-size:.72rem;color:var(--accent)}
+details[open] summary .tap{display:none}
+details ol{margin:10px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:.9rem}
+
+/* riscos */
+.risks{display:flex;flex-direction:column;gap:8px}
+.risk{display:grid;grid-template-columns:78px minmax(0,1fr);gap:12px;align-items:start;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.pill{font-family:var(--f-mono);font-size:.7rem;text-align:center;padding:3px 0;border-radius:999px;border:1px solid currentColor}
+.pill.h{color:var(--bad)} .pill.m{color:var(--warn)} .pill.l{color:var(--ok)}
+.risk p{font-size:.9rem}
+.risk b{display:block}
+footer{color:var(--muted);font-size:.82rem;border-top:1px solid var(--line);padding-top:16px}
+</style>
+
+<div class="wrap">
+
+<header class="top">
+  <span class="fic">PROJETO FICTÍCIO · PORTFÓLIO</span>
+  <div class="label">HLD-DCI-001 · rev. 0.3 · Arquiteto responsável: Ogunfemi</div>
+  <h1>Projeto Atlântico DCI</h1>
+  <p>Interconexão de dois data centers de IA na Região Metropolitana do Rio, com 3,2 Tbps iniciais e caminho para 25,6 Tbps, para treinamento distribuído de modelos entre os dois sites.</p>
+  <div class="meta">
+    <span>Cliente: <b>Atlas Compute (fictício)</b></span>
+    <span>Sites: <b>DC Centro (Rio) ↔ DC Caxias</b></span>
+    <span>Rotas: <b>A 45 km · B 68 km</b></span>
+    <span>Fase atual: <b id="phaseName">Projeto lógico</b></span>
+  </div>
+  <div class="phases" aria-label="Andamento por fase">
+    <div class="ph"><div class="bar"><i style="width:100%"></i></div><span>1 · Requisitos</span></div>
+    <div class="ph now"><div class="bar"><i style="width:60%"></i></div><span>2 · Projeto lógico</span></div>
+    <div class="ph"><div class="bar"><i style="width:25%"></i></div><span>3 · Engenharia óptica</span></div>
+    <div class="ph"><div class="bar"><i style="width:0%"></i></div><span>4 · BOM e proposta</span></div>
+    <div class="ph"><div class="bar"><i style="width:0%"></i></div><span>5 · Implantação</span></div>
+  </div>
+</header>
+
+<section>
+  <div class="sec-head"><span class="label">1 · Requisitos do cliente</span><h2>O que a Atlas pediu</h2></div>
+  <div class="req">
+    <div><span class="label">Capacidade inicial</span><span class="v mono">3,2 Tbps</span><span class="note">4 × 800G</span></div>
+    <div><span class="label">Crescimento</span><span class="v mono">25,6 Tbps</span><span class="note">em 3 anos, sem parar o serviço</span></div>
+    <div><span class="label">Latência</span><span class="v">Determinística</span><span class="note">tráfego de IA sempre na rota mais curta</span></div>
+    <div><span class="label">Disponibilidade</span><span class="v">Duas rotas físicas</span><span class="note">dutos diferentes, sem ponto comum</span></div>
+    <div><span class="label">Segurança</span><span class="v">MACsec</span><span class="note">criptografia na taxa de linha</span></div>
+    <div><span class="label">Restrição</span><span class="v">Multi-vendor</span><span class="note">proposta com duas opções de fabricante</span></div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="label">2 · Arquitetura</span><h2>Topologia física e lógica</h2>
+  <p>Fabric spine-leaf não bloqueante em cada site, com RoCEv2. Na borda, underlay IS-IS com SRv6 e Flex-Algo por latência, e overlay BGP EVPN. Óptica coerente 800ZR+ plugada direto no roteador de borda, sobre um sistema de linha aberta (OLS) com amplificação.</p></div>
+  <div class="diagram">
+    <svg viewBox="0 0 900 330" role="img" aria-label="Diagrama: dois data centers ligados por duas rotas de fibra, rota A de 45 km ativa e rota B de 68 km de backup">
+      <rect x="10" y="20" width="250" height="290" rx="10" fill="none" stroke="var(--line)" stroke-width="1.5"/>
+      <rect x="640" y="20" width="250" height="290" rx="10" fill="none" stroke="var(--line)" stroke-width="1.5"/>
+      <text x="24" y="42">DC CENTRO · RIO</text>
+      <text x="654" y="42">DC CAXIAS</text>
+      <!-- site A -->
+      <g fill="var(--surface)" stroke="var(--cool)" stroke-width="1.5">
+        <rect x="40" y="250" width="56" height="26" rx="4"/><rect x="104" y="250" width="56" height="26" rx="4"/><rect x="168" y="250" width="56" height="26" rx="4"/>
+        <rect x="60" y="180" width="70" height="28" rx="4"/><rect x="140" y="180" width="70" height="28" rx="4"/>
+        <rect x="80" y="100" width="110" height="34" rx="4" stroke="var(--accent)"/>
+      </g>
+      <g stroke="var(--cool)" stroke-width="1" opacity=".55">
+        <line x1="68" y1="250" x2="95" y2="208"/><line x1="68" y1="250" x2="175" y2="208"/>
+        <line x1="132" y1="250" x2="95" y2="208"/><line x1="132" y1="250" x2="175" y2="208"/>
+        <line x1="196" y1="250" x2="95" y2="208"/><line x1="196" y1="250" x2="175" y2="208"/>
+        <line x1="95" y1="180" x2="135" y2="134"/><line x1="175" y1="180" x2="135" y2="134"/>
+      </g>
+      <text x="48" y="267" class="sub">leaf</text><text x="112" y="267" class="sub">leaf</text><text x="176" y="267" class="sub">leaf</text>
+      <text x="76" y="198" class="sub">spine</text><text x="156" y="198" class="sub">spine</text>
+      <text x="90" y="121">DCI border</text>
+      <text x="40" y="300" class="sub">RoCEv2 · PFC + ECN · 1:1</text>
+      <!-- site B -->
+      <g fill="var(--surface)" stroke="var(--cool)" stroke-width="1.5">
+        <rect x="676" y="250" width="56" height="26" rx="4"/><rect x="740" y="250" width="56" height="26" rx="4"/><rect x="804" y="250" width="56" height="26" rx="4"/>
+        <rect x="696" y="180" width="70" height="28" rx="4"/><rect x="776" y="180" width="70" height="28" rx="4"/>
+        <rect x="710" y="100" width="110" height="34" rx="4" stroke="var(--accent)"/>
+      </g>
+      <g stroke="var(--cool)" stroke-width="1" opacity=".55">
+        <line x1="704" y1="250" x2="731" y2="208"/><line x1="704" y1="250" x2="811" y2="208"/>
+        <line x1="768" y1="250" x2="731" y2="208"/><line x1="768" y1="250" x2="811" y2="208"/>
+        <line x1="832" y1="250" x2="731" y2="208"/><line x1="832" y1="250" x2="811" y2="208"/>
+        <line x1="731" y1="180" x2="765" y2="134"/><line x1="811" y1="180" x2="765" y2="134"/>
+      </g>
+      <text x="684" y="267" class="sub">leaf</text><text x="748" y="267" class="sub">leaf</text><text x="812" y="267" class="sub">leaf</text>
+      <text x="712" y="198" class="sub">spine</text><text x="792" y="198" class="sub">spine</text>
+      <text x="720" y="121">DCI border</text>
+      <text x="676" y="300" class="sub">RoCEv2 · PFC + ECN · 1:1</text>
+      <!-- OLS -->
+      <rect x="282" y="98" width="70" height="38" rx="4" fill="var(--surface)" stroke="var(--muted)"/>
+      <rect x="548" y="98" width="70" height="38" rx="4" fill="var(--surface)" stroke="var(--muted)"/>
+      <text x="292" y="114" class="sub">OLS</text><text x="292" y="128" class="sub">Mux+EDFA</text>
+      <text x="558" y="114" class="sub">OLS</text><text x="558" y="128" class="sub">Mux+EDFA</text>
+      <line x1="190" y1="117" x2="282" y2="117" stroke="var(--accent)" stroke-width="2"/>
+      <line x1="618" y1="117" x2="710" y2="117" stroke="var(--accent)" stroke-width="2"/>
+      <text x="200" y="110" class="sub">4×800ZR+</text>
+      <!-- rota A ativa -->
+      <path d="M352 112 C 420 70, 480 70, 548 112" fill="none" stroke="var(--accent)" stroke-width="3" class="flow"/>
+      <text x="402" y="64">ROTA A · 45 km · ativa</text>
+      <!-- rota B backup -->
+      <path d="M352 126 C 400 220, 500 220, 548 126" fill="none" stroke="var(--muted)" stroke-width="2" stroke-dasharray="3 6"/>
+      <text x="392" y="222" class="sub">ROTA B · 68 km · backup (TI-LFA)</text>
+      <text x="350" y="300" class="sub">Underlay IS-IS + SRv6 Flex-Algo (latência) · Overlay BGP EVPN · MACsec</text>
+    </svg>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="label">3 · Engenharia óptica</span><h2>Bancada de cálculo do enlace</h2>
+  <p>Mude os valores e veja o projeto responder. É o mesmo cálculo que vai para a calculadora do GitHub.</p></div>
+  <div class="bench">
+    <div class="inputs">
+      <div class="field"><label for="dist">Distância da rota ativa (km)</label><input id="dist" type="number" value="45" min="1" max="200" step="1"></div>
+      <div class="field"><label for="distB">Distância da rota backup (km)</label><input id="distB" type="number" value="68" min="1" max="300" step="1"></div>
+      <div class="field"><label for="att">Atenuação da fibra (dB/km)</label><input id="att" type="number" value="0.25" min="0.15" max="0.5" step="0.01"><small>0,25 inclui emendas em rota metropolitana (G.652.D a 1550 nm)</small></div>
+      <div class="field"><label for="conn">Pares de conectores</label><input id="conn" type="number" value="4" min="0" max="20" step="1"><small>0,3 dB por par (DIO e patch panel)</small></div>
+      <div class="field"><label for="mux">Mux + Demux (dB)</label><input id="mux" type="number" value="7" min="0" max="15" step="0.5"></div>
+      <div class="field"><label for="margin">Margem de envelhecimento (dB)</label><input id="margin" type="number" value="3" min="0" max="6" step="0.5"></div>
+      <div class="field"><label for="lambdas">Comprimentos de onda</label><input id="lambdas" type="number" value="4" min="1" max="64" step="1"></div>
+      <div class="field"><label for="rate">Taxa por onda</label><select id="rate"><option value="400">400G</option><option value="800" selected>800G</option></select></div>
+    </div>
+    <div class="outputs" aria-live="polite">
+      <div class="row"><span class="k">Perda na fibra</span><span class="n" id="oFiber"></span></div>
+      <div class="row"><span class="k">Perda total do enlace</span><span class="n" id="oLoss"></span></div>
+      <div class="verdict" id="oVerdict"></div>
+      <div class="row"><span class="k">Latência de ida (5 µs/km)</span><span class="n" id="oOneway"></span></div>
+      <div class="row"><span class="k">RTT efetivo (+30 µs de FEC e switch)</span><span class="n" id="oRtt"></span></div>
+      <div class="row"><span class="k">Diferença entre rotas A e B</span><span class="n" id="oSkew"></span></div>
+      <div class="row"><span class="k">BDP por porta (headroom de buffer)</span><span class="n" id="oBdp"></span></div>
+      <div class="verdict" id="oBuffer"></div>
+      <div class="row"><span class="k">Capacidade total</span><span class="n" id="oCap"></span></div>
+      <div class="row"><span class="k">Se uma rota cair (ondas divididas 50/50)</span><span class="n" id="oN1"></span></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="label">4 · Lista de materiais</span><h2>Duas opções de fabricante</h2>
+  <p>Quantidades para os dois sites. Modelos são referência de arquitetura e precisam ser confirmados no datasheet antes de virar proposta.</p></div>
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tabHw" aria-selected="true" aria-controls="bomHw">Huawei</button>
+    <button role="tab" id="tabMv" aria-selected="false" aria-controls="bomMv">Multi-vendor</button>
+  </div>
+  <div class="tablewrap" id="bomHw" role="tabpanel" aria-labelledby="tabHw">
+    <table><thead><tr><th>Função</th><th>Referência</th><th>Por que</th><th>Qtd</th></tr></thead><tbody>
+      <tr><td>Borda DCI</td><td>Roteador NetEngine 8000 com portas 400G/800G</td><td>SRv6 e Flex-Algo nativos, buffer profundo</td><td class="q">4</td></tr>
+      <tr><td>Spine</td><td>Switch CloudEngine 16800</td><td>Núcleo de DC de alta densidade</td><td class="q">4</td></tr>
+      <tr><td>Leaf</td><td>Switch CloudEngine série 9800</td><td>Leaf 400G para servidores de GPU</td><td class="q">8+</td></tr>
+      <tr><td>Óptico DCI</td><td>OptiXtrans DC908 Pro</td><td>WDM compacto para DCI, com amplificação e OSC</td><td class="q">2</td></tr>
+      <tr><td>Controlador</td><td>iMaster NCE-Fabric e NCE-IP</td><td>Automação do fabric e do WAN</td><td class="q">1</td></tr>
+    </tbody></table>
+  </div>
+  <div class="tablewrap" id="bomMv" role="tabpanel" aria-labelledby="tabMv" hidden>
+    <table><thead><tr><th>Função</th><th>Referência</th><th>Por que</th><th>Qtd</th></tr></thead><tbody>
+      <tr><td>Borda DCI</td><td>Arista 7800R3, Cisco 8000 ou Nokia 7250 IXR</td><td>Buffer profundo (HBM) e 800G</td><td class="q">4</td></tr>
+      <tr><td>Transceptor</td><td>800ZR+ OSFP coerente, com MACsec</td><td>Óptica plugada direto no roteador</td><td class="q">8</td></tr>
+      <tr><td>Óptico DCI</td><td>OLS aberto: Mux/Demux 64 canais, EDFA booster e pré, OSC</td><td>Amplificação para 45–68 km</td><td class="q">2</td></tr>
+      <tr><td>Passivo</td><td>DIO de alta densidade, cordões OS2, kit de inspeção e limpeza</td><td>Sujeira em conector é a falha nº 1 em coerente</td><td class="q">—</td></tr>
+    </tbody></table>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="label">5 · Riscos</span><h2>O que pode dar errado e o plano</h2></div>
+  <div class="risks">
+    <div class="risk"><span class="pill h">ALTO</span><p><b>Perda de capacidade com fibra rompida</b>Com 4 ondas em 2 rotas, a capacidade cai à metade. Mitigação: N+1 de ondas ou rota B dimensionada para carga crítica.</p></div>
+    <div class="risk"><span class="pill h">ALTO</span><p><b>PFC atravessando a DCI</b>Lossless entre sites exige buffer enorme e arrisca travamento em cascata. Decisão: ECN/DCQCN como controle principal, PFC só como último recurso, com watchdog.</p></div>
+    <div class="risk"><span class="pill m">MÉDIO</span><p><b>Assimetria de latência entre rotas</b>23 km a mais na rota B somam ~115 µs. Mitigação: Flex-Algo prende o tráfego de IA na rota A; B fica em backup.</p></div>
+    <div class="risk"><span class="pill l">BAIXO</span><p><b>Conector sujo</b>Sobe o Pre-FEC BER antes de qualquer alarme. Mitigação: inspeção obrigatória na ativação e telemetria contínua via gNMI.</p></div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="label">6 · Treino de entrevista</span><h2>Cenários de falha em produção</h2>
+  <p>Leia o sintoma, pense na resposta, depois abra.</p></div>
+  <div class="drills">
+    <details><summary>Treino 35% mais lento, link UP, zero CRC<span class="s">A equipe de IA reclama da sincronização entre GPUs dos dois sites.</span><span class="tap">ABRIR RESPOSTA</span></summary>
+      <ol><li>Telemetria do coerente: Pre-FEC BER e OSNR subindo indicam conector sujo ou microcurvatura.</li><li>Rotas: fluxos do mesmo job em rotas de latência diferente fazem o job esperar pela mais lenta. Prender em A com Flex-Algo.</li><li>Contadores de PFC na porta DCI e headroom do buffer contra o BDP.</li></ol></details>
+    <details><summary>Tudo congela após mudança de QoS<span class="s">Links ópticos perfeitos, tráfego inter-DC parado.</span><span class="tap">ABRIR RESPOSTA</span></summary>
+      <ol><li>Suspeita de PFC storm: NIC ou porta presa enviando pause sem parar.</li><li>O bloqueio se propaga salto a salto, por contrapressão.</li><li>Correção: PFC Watchdog na borda e ECN/DCQCN como controle principal.</li></ol></details>
+    <details><summary>Erros em todos os canais após expansão<span class="s">De 2 para 6 ondas, todos os canais com Pre-FEC BER alto.</span><span class="tap">ABRIR RESPOSTA</span></summary>
+      <ol><li>Potência desequilibrada entre canais na entrada do EDFA (gain tilt) ou efeitos não lineares.</li><li>Equalizar a potência por canal com os VOAs do Mux.</li><li>Manter a potência de lançamento por canal na faixa de 0 a +2 dBm.</li></ol></details>
+  </div>
+</section>
+
+<footer>Projeto fictício de portfólio. Valores de referência; modelos e números finais dependem de datasheet e de levantamento real.</footer>
+</div>
+
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const fmt=(n,d=1)=>n.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+  function calc(){
+    const d=+$('dist').value||0, dB=+$('distB').value||0, a=+$('att').value||0, c=+$('conn').value||0,
+          m=+$('mux').value||0, mg=+$('margin').value||0, l=Math.max(1,Math.round(+$('lambdas').value||1)), r=+$('rate').value;
+    const fiber=d*a, loss=fiber+c*0.3+m+mg;
+    $('oFiber').textContent=fmt(fiber)+' dB';
+    $('oLoss').textContent=fmt(loss)+' dB';
+    const v=$('oVerdict');
+    if(loss<=11){v.className='verdict ok';v.textContent='Dentro do alcance de um ZR sem amplificação externa. Ainda assim, validar a OSNR.';}
+    else if(loss<=28){v.className='verdict';v.textContent='Acima do que um ZR alcança sozinho: especificar 800ZR+ de alta potência com OLS e EDFA (booster e pré-amplificador). Dimensionar pela OSNR, não só pela potência.';}
+    else{v.className='verdict bad';v.textContent='Perda muito alta para um vão só: avaliar amplificador de linha no meio da rota ou outra rota.';}
+    const one=d*5, rtt=2*one+30, skew=Math.abs(dB-d)*5;
+    $('oOneway').textContent=fmt(one,0)+' µs';
+    $('oRtt').textContent=fmt(rtt,0)+' µs';
+    $('oSkew').textContent=fmt(skew,0)+' µs';
+    const bdpMB=r*1e9*rtt*1e-6/8/1e6;
+    $('oBdp').textContent=fmt(bdpMB)+' MB';
+    const b=$('oBuffer');
+    if(bdpMB>20){b.className='verdict';b.textContent='Buffer raso de top-of-rack não segura isso em várias portas: especificar borda com buffer profundo (HBM).';}
+    else{b.className='verdict ok';b.textContent='Headroom administrável; ainda assim, confirmar o buffer por porta no datasheet.';}
+    const cap=l*r/1000, half=Math.floor(l/2)*r/1000;
+    $('oCap').textContent=fmt(cap)+' Tbps';
+    $('oN1').textContent=fmt(Math.max(half, l>1?half:cap))+' Tbps';
+  }
+  document.querySelectorAll('.inputs input, .inputs select').forEach(el=>el.addEventListener('input',calc));
+  calc();
+  // tabs
+  const tabs=[['tabHw','bomHw'],['tabMv','bomMv']];
+  tabs.forEach(([t,p])=>$(t).addEventListener('click',()=>{tabs.forEach(([t2,p2])=>{$(t2).setAttribute('aria-selected',t2===t);$(p2).hidden=t2!==t;});}));
+})();
+</script>
